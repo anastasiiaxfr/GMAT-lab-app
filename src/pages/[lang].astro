@@ -1,0 +1,8 @@
+---
+import Home from '../components/Home.astro'
+export function getStaticPaths() {
+  return ['ru', 'uk'].map((lang) => ({ params: { lang } }))
+}
+const locale = Astro.params.lang as 'ru' | 'uk'
+---
+<Home {locale} />

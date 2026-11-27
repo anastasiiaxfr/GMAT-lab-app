@@ -1,0 +1,24 @@
+{
+	"name": "gmat-lab",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"studio"
+	],
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"studio": "npm run dev -w studio",
+		"studio:build": "npm run build -w studio",
+		"seed": "node --env-file-if-exists=.env scripts/seed.mjs"
+	},
+	"dependencies": {
+		"@lucide/astro": "1.24.0",
+		"@sanity/client": "7.27.0",
+		"@tailwindcss/postcss": "^4.3.1",
+		"astro": "6.4.2",
+		"daisyui": "5.6.16",
+		"tailwindcss": "4.3.1"
+	}
+}

@@ -1,0 +1,9 @@
+---
+import Home from '../../components/Home.astro'
+import { getQuizzes } from '../../lib/tests'
+
+export async function getStaticPaths() {
+  return (await getQuizzes('en')).map(({ id }) => ({ params: { test: id } }))
+}
+---
+<Home locale="en" test={Astro.params.test} />

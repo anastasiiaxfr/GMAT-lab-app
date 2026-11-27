@@ -1,0 +1,20 @@
+---
+import type { Language } from '../lib/tests'
+import { legalNav, policies, policyIds } from '../lib/legal'
+import { path, ui } from '../lib/locale'
+import Brand from './Brand.astro'
+
+const { locale } = Astro.props as { locale: Language }
+const t = ui(locale)
+const studio = import.meta.env.PUBLIC_SANITY_STUDIO_URL || 'https://gmat-lab-i1tvn2s8.sanity.studio/'
+---
+<footer>
+  <div class="wrap footer-inner">
+    <Brand href={path(locale)} placement="footer" />
+    <nav class="legal-nav" aria-label={legalNav[locale]}>
+      {policyIds.map((id) => <a href={path(locale) + 'legal/' + id + '/'}>{policies[locale][id].title}</a>)}
+    </nav>
+    <a class="footer-studio" href={studio} target="_blank" rel="noopener noreferrer">{t.studio}</a>
+  </div>
+  <p class="wrap footer-note">{t.practiceNote}</p>
+</footer>

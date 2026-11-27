@@ -1,0 +1,12 @@
+---
+import Home from '../../../components/Home.astro'
+import { getQuizzes } from '../../../lib/tests'
+
+export async function getStaticPaths() {
+  return (await Promise.all((['ru', 'uk'] as const).map(async (lang) =>
+    (await getQuizzes(lang)).map(({ id }) => ({ params: { lang, test: id }, props: { locale: lang } }))
+  ))).flat()
+}
+const { locale } = Astro.props
+---
+<Home {locale} test={Astro.params.test} />

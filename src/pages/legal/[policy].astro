@@ -1,0 +1,9 @@
+---
+import Legal from '../../components/Legal.astro'
+import { policyIds } from '../../lib/legal'
+
+export function getStaticPaths() {
+  return policyIds.map((id) => ({ params: { policy: id }, props: { id } }))
+}
+---
+<Legal locale="en" id={Astro.props.id} />

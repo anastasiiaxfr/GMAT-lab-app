@@ -1,0 +1,27 @@
+---
+import '../style.css'
+import { policies, type PolicyId } from '../lib/legal'
+import { path, ui } from '../lib/locale'
+import type { Language } from '../lib/tests'
+import Brand from './Brand.astro'
+import Footer from './Footer.astro'
+import Metadata from './Metadata.astro'
+
+const { locale, id } = Astro.props as { locale: Language; id: PolicyId }
+const policy = policies[locale][id]
+---
+<!doctype html>
+<html lang={locale} data-theme="light">
+<head><Metadata title={policy.title + ' — GMAT Lab'} description={policy.sections[0].text} /></head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <Brand href={path(locale)} placement="header" />
+    <a class="btn secondary" href={path(locale) + '#practice'}>{ui(locale).nav}</a>
+  </div></header>
+  <main class="wrap legal-content">
+    <h1>{policy.title}</h1>
+    {policy.sections.map(({heading, text}) => <section><h2>{heading}</h2><p>{text}</p></section>)}
+  </main>
+  <Footer {locale} />
+</body>
+</html>

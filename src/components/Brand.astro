@@ -1,0 +1,18 @@
+---
+const { href, placement } = Astro.props as { href: string; placement: "header" | "footer" }
+const gradient = `brand-gradient-${placement}`
+---
+<a class="brand" {href} aria-label="GMAT Lab">
+  <svg class="brand-icon" viewBox="0 0 48 40" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#4168ee" />
+        <stop offset="1" stop-color="#5633ba" />
+      </linearGradient>
+    </defs>
+    <path fill={`url(#${gradient})`} d="M3 12h12a5.5 5.5 0 1 1 9 0h12v9a5.5 5.5 0 1 1 0 9v7H3z"
+      stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="19.5" y="31.2" text-anchor="middle" fill="#fff">M</text>
+  </svg>
+  <span>GMAT<span class="brand-accent">Lab</span></span>
+</a>

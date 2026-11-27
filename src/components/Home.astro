@@ -1,0 +1,126 @@
+---
+import '../style.css'
+import Brand from './Brand.astro'
+import Metadata from './Metadata.astro'
+import Footer from './Footer.astro'
+import { getQuizzes, type Language } from '../lib/tests'
+import { exam, locales, path, ui } from '../lib/locale'
+import { Layers, Globe, Calculator, MessagesSquare, ChartNoAxesCombined, Clock, ListChecks, Award, Sparkles } from '@lucide/astro'
+
+const { locale, test } = Astro.props as { locale: Language; test?: string }
+const t = ui(locale)
+const quizzes = await getQuizzes(locale)
+const data = JSON.stringify({ quizzes, t, test, home: path(locale), exam: exam.map((row) => ({ id: row.section, title: row.title[locale] })) }).replaceAll('<', '\\u003c')
+---
+<!doctype html>
+<html lang={locale} data-theme="light">
+<head>
+  <Metadata title={`GMAT Lab — ${t.nav}`} description={t.intro} />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <Brand href={path(locale)} placement="header" />
+    <nav><a href="#practice">{t.nav}</a><a href="#format">{t.format}</a></nav>
+    <div class="actions">
+      <label class="language"><Globe size={17} /><select class="select select-sm" aria-label={locales[locale]} data-language>
+        {Object.entries(locales).map(([key, name]) => <option value={path(key as Language)} selected={key === locale}>{name}</option>)}
+      </select></label>
+      <a class="btn primary header-start" href="#practice">{t.start}</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero-grid"><div class="wrap home-hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><Sparkles size={15} /> {t.label}</p>
+      <h1>{t.headline}{' '}<em>{t.accent}</em></h1>
+      <p class="intro">{t.intro}</p>
+      <div class="hero-buttons">
+        <a class="btn primary" href="#practice">{t.browse}</a>
+        <a class="btn secondary" href="#format">{t.format}</a>
+      </div>
+    </div>
+    <div class="art">
+      <img src="/brain-mascot.webp" alt="" width="760" height="760" fetchpriority="high" />
+      <ul class="art-labels">
+        <li class="art-label-quant"><Calculator size={17} /> {t.artQuant}</li>
+        <li class="art-label-verbal"><MessagesSquare size={17} /> {t.artVerbal}</li>
+        <li class="art-label-data"><ChartNoAxesCombined size={17} /> {t.artData}</li>
+      </ul>
+    </div>
+  </div></section>
+  <div class="wrap facts">
+    <div><ListChecks size={20} /><strong>64</strong> {t.questions.toLowerCase()}</div>
+    <div><Layers size={20} /><strong>3</strong> {t.sections}</div>
+    <div><Clock size={20} /><strong>135</strong> {t.mins}</div>
+    <div><Award size={20} /> {t.cert}</div>
+  </div>
+  <section class="wrap practice" id="practice">
+    <h2>{t.types}</h2><p class="muted">{t.choose}</p>
+    <div class="cards">
+      {quizzes.map((quiz) => <article class:list={['card', 'test-card', quiz.section]}>
+          <div class="test-art"><img src={`/brain-${quiz.section}.webp`} alt="" width="270" height="300" loading="lazy" /></div>
+          <div class="card-body">
+            <p class="test-meta"><ListChecks size={15} /> {quiz.questions.length} {t.questions.toLowerCase()} <span>·</span> <Clock size={15} /> 45 {t.mins}</p>
+            <h3>{quiz.title}</h3><p class="muted">{quiz.description}</p>
+            <a class="btn secondary" href={path(locale) + "practice/" + quiz.id + "/"}>{t.start}</a>
+          </div>
+        </article>
+      )}
+    </div>
+  </section>
+  <section class="wrap exam" id="format">
+    <h2>{t.layout}</h2><p class="muted">{t.layoutNote}</p>
+    <div class="table-box"><table class="table">
+      <thead><tr><th scope="col">{t.section}</th><th scope="col">{t.questions}</th><th scope="col">{t.time}</th></tr></thead>
+      <tbody>{exam.map((row) => <tr><th scope="row">{row.title[locale]}</th><td>{row.count}</td><td>45 {t.mins}</td></tr>)}</tbody>
+      <tfoot><tr><th scope="row">{t.total}</th><td>64</td><td>135 {t.mins}</td></tr></tfoot>
+    </table></div>
+    <a class="source" href="https://www.mba.com/exams/gmat-exam/about/exam-structure">{t.official}</a>
+  </section>
+</main>
+<Footer {locale} />
+
+<dialog class="modal" id="quiz" aria-labelledby="quiz-name">
+  <div class="modal-box quiz-box">
+    <form method="dialog" class="close"><button class="btn btn-sm btn-square" aria-label={t.exit}>×</button></form>
+    <p class="eyebrow" id="quiz-name"></p>
+    <div class="quiz-status"><p class="muted" id="position"></p><p id="timer" role="timer"></p></div>
+    <progress class="progress" id="progress" aria-label={t.questions}></progress>
+    <form id="question-form">
+      <fieldset><legend id="prompt" tabindex="-1"></legend><div id="choices"></div></fieldset>
+      <div class="quiz-actions"><button class="btn secondary" type="button" id="previous">{t.back}</button><button class="btn primary" type="submit" id="next"></button></div>
+    </form>
+  </div>
+</dialog>
+<dialog class="modal" id="results" aria-labelledby="certificate-title">
+  <div class="modal-box result-box">
+    <form method="dialog" class="close"><button class="btn btn-sm btn-square" aria-label={t.close}>×</button></form>
+    <p id="invalid" hidden>{t.invalid}</p>
+    <div id="certificate">
+      <div class="medal"><Award size={33} /></div>
+      <p class="eyebrow">GMAT LAB</p>
+      <h2 id="certificate-title">{t.cert}</h2>
+      <p id="recipient" hidden></p>
+      <p id="result-title"></p>
+      <p id="score"></p><p class="muted" id="accuracy"></p>
+      <div id="chart"></div><p class="muted practice-note">{t.practiceNote}</p>
+    </div>
+    <form id="name-form"><input class="input" name="recipient" maxlength="70" placeholder={t.name} aria-label={t.name} /><button class="btn secondary">{t.nameAction}</button></form>
+    <div id="share" aria-label={t.share}>
+      <a class="btn secondary" data-share="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="btn secondary" data-share="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a class="btn secondary" data-share="x" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+      <button class="btn primary" id="copy">{t.copy}</button>
+      <button class="btn secondary" id="print">{t.print}</button>
+      <input class="input" id="share-url" readonly hidden aria-label={t.copy} />
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="app-data" set:html={data}></script>
+<script>
+  import '../lib/quiz'
+</script>
+</body>
+</html>
