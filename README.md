@@ -1,6 +1,8 @@
-# GMAT Lab
+7# GMAT Lab
 
 [English](#english) · [Русский](#русский) · [Open GMAT Lab](https://gmat-lab-i1tvn2s8.wellraven26.chatgpt.site)
+
+> ⭐️ Love this theme? Star it to support my work!
 
 ## English
 
